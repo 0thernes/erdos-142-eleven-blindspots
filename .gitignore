@@ -1,0 +1,6 @@
+.lake/
+paper/build/
+dist/
+__pycache__/
+*.pyc
+verify_axioms_ci.txt

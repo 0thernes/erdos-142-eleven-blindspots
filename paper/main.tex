@@ -1,0 +1,359 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage[margin=1in]{geometry}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% Allow graceful line breaks at underscores and slashes inside Lean identifiers
+\urlstyle{tt}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\.\do\/}
+\makeatother
+\newcommand{\code}[1]{\textup{\small\nolinkurl{#1}}}
+
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\UT}{\mathrm{UT}}
+\newcommand{\AG}{\mathrm{AG}}
+\newcommand{\Dic}{\mathrm{Dic}}
+\newcommand{\prank}{\mathrm{prank}}
+\newcommand{\arank}{\mathrm{arank}}
+\newcommand{\rank}{\mathrm{rank}}
+
+\title[Erd\H{o}s \#142 Eleven-Blindspot Strike]{%
+  Eleven Structural Blindspots in the Erd\H{o}s \#142 Battlespace:\\
+  Machine-Checked Formalizations in Lean~4.36.0 Without Mathlib%
+}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+Repository: \url{https://github.com/0thernes/erdos-142-eleven-blindspots}.
+Formal proof engineering, exact finite witness searches, and verification tooling were developed with AI-assisted workflows; every formal theorem is machine-checked independently by the Lean~4.36.0 kernel and \code{leanchecker --fresh}.}
+
+\subjclass[2020]{Primary 11B25, 11B30; Secondary 05D10, 68V15, 68V20}
+\keywords{Erd\H{o}s Problem \#142, Szemer\'edi's theorem, arithmetic progressions, Rankin lower bounds, Gowers uniformity norms, nil-Bohr sets, slice rank, sum-of-squares duals, Lean 4}
+\date{December 22, 2026}
+
+\sloppy
+\begin{document}
+
+\begin{abstract}
+We present \emph{Eleven-Blindspot Strike}, a self-contained, zero-Mathlib, zero-floating-point Lean~4.36.0 formalization suite targeting all eleven remaining partial structural blindspots (\code{B01}, \code{B03}, \code{B04}, \code{B06}, \code{B16}, \code{B17}, \code{B18}, \code{B19}, \code{B20}, \code{B21}, \code{B23}) mapped in the Erd\H{o}s~\#142 ISR-IPB Battlespace Atlas. Across twelve core modules, sixty-four audited theorems are verified strictly within Lean's foundational axiom list $[\text{\code{propext}}, \text{\code{Classical.choice}}, \text{\code{Quot.sound}}]$, with zero \code{sorry}, zero \code{admit}, zero \code{native\_decide}, zero custom axioms, independent \code{leanchecker --fresh} confirmation, and an AST-audited zero-float exact-rational Python oracle.
+
+Principal results proved inside the pure kernel include: (i)~universal $p < k$ low-characteristic collapse, the $(\Z/4\Z)^n$ 2-torsion parity-fiber mechanism, all-group direct-product supermultiplicativity, and five new exact non-abelian extremals $(r_3^{\mathrm{prog}}, r_3^{\mathrm{eq}})$ for $D_{12}(8,3)$, $\Dic_{12}(4,3)$, $D_{14}(6,4)$, $D_{16}(8,3)$, and $Q_{16}(6,3)$ exhibiting a sharp $2{:}1$ involution-versus-order-4 phase split at order~$12$; (ii)~an unconditional discrete Bourgain regularity lemma for arbitrary $s$-step nil-Bohr maps and a quantitative $k$-AP boundary-leakage counting sandwich; (iii)~iterated $L^{2^m}$ asymmetric 4-AP dual amplification, dense-anchor-to-linear reduction, and all-prime ($p \ge 5$) off-diagonal separation; (iv)~an all-even-$D$ $\Phi_2(E)\Delta^{2m+1}$ separating half-space theorem (instantiated at Tier-7 $D=32$ with scale $3^{16}=43{,}046{,}721$), an unconditional $dM^2$ separable-norm $x^p$ Behrend curvature-lock obstruction ($\forall p \ge 2$), and the first pure-kernel certified Tier-7 ($k = 65\dots 128$, all $64$ lengths) Rankin lower-bound constants ($C_k < 29.599875 < 56.0$ for $k = 65\dots 127$ and $C_{128} < 26.809307 < 50.720525$, a $47.1\%$ reduction relative to classical Rankin and O'Bryant baselines); (v)~unconditional hypergeometric supersaturation and zero-wraparound integer Varnavides incidence counting; (vi)~$\|\nu\|_\infty$-free dense-model $L^2$ projection drops and sparse transference; (vii)~exact complexity-2 algebra, a $U^3$ cube-dilation bijection ($\gcd(6,N)=1$), reflection asymmetry, and strict separations $r_{(0,1,2,4)}(N) > r_4(N)$ for the skewed pattern $(0,1,2,4)$; (viii)~zero-complex-number Bias-to-Slice-Rank verification on $\F_5^2$ and $\F_7^2$ alongside M04 $(C+1)^{d_3}$ cascade versus single-atom cubic regularity; (ix)~exact $3$-step nilpotency of $\UT_4(\Z)$, an all-depth Host--Kra tower, and the first pure-kernel $4$-level strict Gowers hierarchy $U^2 < U^3 < U^4 < U^5 = 1$ on $\F_2^4$; (x)~a prime-field homometric pair on $\F_{13}$ proving the failure of linear spectral positivity at $k=4$, together with exact Pinsker/TV $\chi^2$-control and Pythagorean coarse-graining; and (xi)~an all-prime $\AG(2,p)$ three-tier convex-relaxation separation ($\mathrm{SOS}_2 < \mathrm{LineLP}_1 < \mathrm{HypLP}_1$) paired with certified $11$-point ($\F_5^2$, 4-AP) and $22$-point ($\F_7^2$, 5-AP) witnesses. Erd\H{o}s Problem~\#142, the asymptotic densities of $r_k(N)$, Rankin's asymptotic exponent $1/\lceil\log_2 k\rceil$, and Singularities S1--S5 remain explicitly open worldwide.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Epistemic Scope}
+
+Erd\H{o}s Problem~\#142 asks for an asymptotic formula for $r_k(N)$, the maximum cardinality of a subset of $\{1,\dots,N\}$ containing no nontrivial $k$-term arithmetic progression ($k$-AP), sufficiently sharp to resolve whether $\sum_{n \in A} 1/n = \infty$ implies that $A$ contains arbitrarily long arithmetic progressions (the Erd\H{o}s--Tur\'an conjecture). Despite dramatic recent progress on upper bounds---notably Kelley--Meka~\cite{KelleyMeka2023} and Bloom--Sisask~\cite{BloomSisask2023} for $k=3$, Green--Tao~\cite{GreenTao2017} for $k=4$, and Leng--Sah--Sawhney~\cite{LengSahSawhney2024} for $k \ge 5$---and on multi-stage modular lower bounds following Behrend~\cite{Behrend1946}, Rankin~\cite{Rankin1961}, Elkin~\cite{Elkin2011}, O'Bryant~\cite{OBryant2011}, and Lewis~\cite{Lewis2026}, the main problem remains open worldwide.
+
+In prior campaigns of the Erd\H{o}s~\#142 Battlespace program, we audited twenty-three structural blindspots separating current lower-bound constructions, finite-field models, higher-order Fourier inverse theory, and convex-relaxation duals from the asymptotic frontier. Eleven of those blindspots (\code{B01}, \code{B03}, \code{B04}, \code{B06}, \code{B16}, \code{B17}, \code{B18}, \code{B19}, \code{B20}, \code{B21}, \code{B23}) remained in \emph{Partial} status entering Atlas~v66.0. the Eleven-Blindspot Strike isolates each of these eleven targets in a dedicated, standalone, zero-Mathlib Lean~4.36.0 module, discharging both universal infinite-family theorems and exact finite witnesses inside the pure kernel.
+
+\begin{remark}[Honest Verification Boundaries]
+We strictly separate three epistemic layers throughout this work:
+\begin{enumerate}
+  \item \emph{Kernel-checked universal theorems (L1):} quantified over all dimensions, moduli, finite groups, lists, or degrees in their stated domains, verified by Lean~4.36.0 and \code{leanchecker --fresh}.
+  \item \emph{Kernel-checked exact finite certificates (L2):} finite extremal witnesses, rational constant records, and exact matrix/tensor evaluations verified inside the Lean kernel via \code{decide +kernel} (never \code{native\_decide}) and independently re-verified by our zero-float exact-rational Python oracle.
+  \item \emph{Explicitly open problems:} Erd\H{o}s Problem~\#142 (\$10{,}000), true asymptotics of integer $r_3(N), r_4(N), r_k(N)$, Rankin's asymptotic exponent $1/\lceil\log_2 k\rceil$ (\code{M40}), and Singularities S1--S5 are \textbf{not} claimed as solved.
+\end{enumerate}
+\end{remark}
+
+\section{Overview of the Eleven-Blindspot Architecture}
+
+Table~\ref{tab:blindspots} maps each target blindspot to its Lean module, primary mathematical mechanism, and verification tier. Every module is compiled under \code{autoImplicit = false} and \code{warningAsError = true} with zero external Lean dependencies.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Eleven-Blindspot Strike eleven-blindspot formalization map (Lean~4.36.0, zero Mathlib).}
+\label{tab:blindspots}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+ID & Module & Principal Machine-Checked Result & Tier \\
+\midrule
+B01 & \code{B01_PhaseBoundary} & $p<k$ collapse; $(\Z/4\Z)^n$ parity; 5 non-abelian extremals ($|G|\le 16$) & L1+L2 \\
+B03 & \code{B03_NilBohrCounting} & Discrete Bourgain regularity; nil-Bohr $k$-AP sandwich; Cauchy--Schwarz & L1 \\
+B04 & \code{B04_OffDiagonalDecoupling} & All-$m$ $L^{2^m}$ dual amplification; dense-anchor reduction; all-$p$ sep. & L1 \\
+B06 & \code{B06_HigherKBarrierAndRecords} & All-$D$ $\Phi_2\Delta^{2m+1}$; $dM^2$ lock; Tier-7 ($k=65\dots 128$) records & L1+L2 \\
+B16 & \code{B16_SupersaturationFeedback} & Hypergeometric supersaturation; zero-wraparound Varnavides; halting & L1 \\
+B17 & \code{B17_SparseTransference} & $\|\nu\|_\infty$-free $L^2$ drop; $\nu$-relative 3-AP bound; spike family & L1 \\
+B18 & \code{B18_SkewedPatterns} & $(0,1,2,4)$ complexity-2; $U^3$ bijection; asymmetry; $N\le 14$ splits & L1+L2 \\
+B19 & \code{B19_TensorRankDegree} & Markov low-rank slice; codim lift; M04 single-atom; $\F_5^2,\F_7^2$ bias & L1+L2 \\
+B20 & \code{B20_HostKraOracle} & $\UT_4(\Z)$ 3-step; all-depth tower; $U^2<U^3<U^4<U^5=1$ on $\F_2^4$ & L1+L2 \\
+B21 & \code{B21_EntropicU3U4Sifting} & $\F_{13}$ homometric 4-AP split; Pinsker $\chi^2$; Pythagorean; $\theta_3$ law & L1+L2 \\
+B23 & \code{B23_DualBridgeM03M04} & Quadratic-SOS dual; $\AG(2,p)$ 3-tier split; $\F_5^2(11)$ \& $\F_7^2(22)$ & L1+L2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Phase Boundaries and Non-Abelian Extremals (B01)}
+
+Low-characteristic and composite-torsion groups exhibit algebraic degeneracies absent over large prime fields. We formalize three universal structural theorems and five new exact non-abelian extremals in \code{ElevenBlindspots/B01_PhaseBoundary.lean}.
+
+\begin{theorem}[Low-Characteristic Collapse and $(\Z/4\Z)^n$ Parity Dichotomy]\label{thm:b01-collapse}
+\mbox{}
+\begin{enumerate}
+  \item (\code{low_char_k_gt_p_collapse}) For all integers $p > 0$, $n \ge 0$, and $k > p$, every progression $j \mapsto x + j d$ of length $k$ in $(\Z/p\Z)^n$ satisfies $x + p d = x$, hence repeats at index $p < k$. No subset of $(\Z/p\Z)^n$ contains a pairwise-distinct $k$-AP when $k > p$.
+  \item (\code{z4_two_torsion_proper_4ap_mechanism}) In $(\Z/4\Z)^n$, every step $d \in 2(\Z/4\Z)^n$ satisfies $x + 2d = x$. Conversely, for every $x, d \in (\Z/4\Z)^n$, we have $(x + 2d)_i \equiv x_i \pmod{2}$ and $(x + 3d)_i \equiv (x + d)_i \pmod{2}$ for every coordinate $i$, forcing every proper $4$-AP to visit two distinct $\bmod\,2$ cosets in alternating parity.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Involution Collapse and Direct-Product Supermultiplicativity]\label{thm:b01-group}
+Let $G, H$ be arbitrary groups. For any involution $h \in G$ ($h^2 = 1$) and any $g \in G$, $(g h) h = g$ (\code{group_involution_collapses_3ap}), so involutions never generate pairwise-distinct right $3$-APs $(g, gh, gh^2)$. Moreover, if $A \subseteq G$ and $B \subseteq H$ avoid proper right $3$-APs, then $A \times B \subseteq G \times H$ avoids proper right $3$-APs (\code{direct_product_right_prog_3ap_free}), yielding $r_3^{\mathrm{prog}}(G \times H) \ge r_3^{\mathrm{prog}}(G)\, r_3^{\mathrm{prog}}(H)$.
+\end{theorem}
+
+To compute exact non-abelian extremals inside the kernel without trusting external solvers, we implement a structurally recursive branch-and-bound verifier \code{noIndepAbove} and prove its unconditional soundness theorem \code{noIndepAbove_sound}: whenever \code{noIndepAbove n cap forbs = true}, every subset avoiding \code{forbs} has cardinality at most \code{cap}.
+
+\begin{theorem}[Five Exact Non-Abelian Extremals of Order $12, 14, 16$]\label{thm:b01-exact}
+The exact values of $(r_3^{\mathrm{prog}}(G), r_3^{\mathrm{eq}}(G))$ and the non-identity involution counts $|\{h \in G \setminus \{1\} : h^2 = 1\}|$ are certified in the Lean kernel (\code{exact_5_order12_to_16_nonabelian_certified}, \code{order12_and_16_involution_phase_split}) as recorded in Table~\ref{tab:b01}. In particular, at identical group order~$12$, $D_{12}$ ($7$ involutions) and $\Dic_{12}$ ($1$ involution) exhibit an exact $2{:}1$ progression-extremal phase split ($8$ vs.\ $4$) while sharing identical equation-extremal size $r_3^{\mathrm{eq}} = 3$.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Pure-kernel exact non-abelian extremals for order $12, 14, 16$ (B01).}
+\label{tab:b01}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Group $G$ & Order $|G|$ & Involutions & $r_3^{\mathrm{prog}}(G)$ & $r_3^{\mathrm{eq}}(G)$ \\
+\midrule
+$D_{12}$ & $12$ & $7$ & $8$ & $3$ \\
+$\Dic_{12}$ & $12$ & $1$ & $4$ & $3$ \\
+$D_{14}$ & $14$ & $7$ & $6$ & $4$ \\
+$D_{16}$ & $16$ & $9$ & $8$ & $3$ \\
+$Q_{16} = \Dic_{16}$ & $16$ & $1$ & $6$ & $3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Nil-Bohr Regularity and Off-Diagonal Decoupling (B03, B04)}
+
+\subsection{Discrete Bourgain Regularity and Boundary-Leakage Sandwich (B03)}
+Let $X$ be any finite ambient list and $\phi : X \to \N$ an arbitrary discrete phase or nil-norm map (simultaneously modeling 1-step Bohr sets, 2-step Heisenberg nil-Bohr sets, and $s$-step polynomial nil-Bohr sets). Write $B(r) = \{x \in X : \phi(x) < r\}$ and $\mathrm{Shell}(a,b) = \{x \in X : a \le \phi(x) < b\}$.
+
+\goodbreak
+\begin{theorem}[Discrete Bourgain Regularity and Counting Sandwich]\label{thm:b03}
+\mbox{}
+\begin{enumerate}
+  \item (\code{discrete_bourgain_regularity}) For every $X$, $\phi$, step width $\Delta$, and shell count $M \ge 1$, there exists a regular shell index $j < M$ such that
+  \[
+    M \cdot |\mathrm{Shell}(j\Delta, (j+1)\Delta)| \le |B(M\Delta)|.
+  \]
+  \item (\code{nilbohr_kap_counting_sandwich}) If $B^- \subseteq B$ and step set $S$ satisfy $x + j d \bmod N \in B$ for all $x \in B^-$, $d \in S$, and $0 \le j < k$, with boundary error $E = |B \setminus B^-|$, then the exact count $T_k(B, S)$ of $k$-APs wholly contained in $B$ satisfies
+  \[
+    (|B| - E)\, |S| \le T_k(B, S) \le |B|\, |S|.
+  \]
+  \item (\code{cauchy_schwarz_int}, \code{heisenberg_quadratic_cocycle_4ap_annihilation}) Pure-integer Cauchy--Schwarz $(\sum a_i b_i)^2 \le (\sum a_i^2)(\sum b_i^2)$ holds for all equal-length integer lists, and every 2-step quadratic phase $\Phi(t) = a t^2 + b t + c$ satisfies $\Phi(x) - 3\Phi(x+d) + 3\Phi(x+2d) - \Phi(x+3d) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Off-Diagonal Asymmetric Multi-Set Decoupling (B04)}
+For subsets $A_0, A_1, A_2, A_3 \subseteq \Z/N\Z$, define the asymmetric $4$-AP dual anchored at $y \in A_1$ by $D(y) = |\{d \in \Z/N\Z : y - d \in A_0,\ y + d \in A_2,\ y + 2d \in A_3\}|$, so $\Lambda_4(A_0, A_1, A_2, A_3) = \sum_{y \in A_1} D(y)$.
+
+\begin{theorem}[Asymmetric Moment Amplification, Linear Reduction, and All-Prime Separation]\label{thm:b04}
+\mbox{}
+\begin{enumerate}
+  \item (\code{asym_4ap_dual_moment_amplification}) For every $N$, every $m \ge 0$, and all $A_0, A_1, A_2, A_3 \subseteq \Z/N\Z$,
+  \[
+    \Lambda_4(A_0, A_1, A_2, A_3)^{2^m} \le |A_1|^{2^m - 1} \sum_{y \in A_1} D(y)^{2^m}.
+  \]
+  \item (\code{dense_anchor_linear_reduction}) For every odd $N \ge 1$, if $E_0 = |(\Z/N\Z) \setminus A_0|$ and $E_3 = |(\Z/N\Z) \setminus A_3|$, then
+  \[
+    |A_1|\,|A_2| - |A_1|(E_0 + E_3) \le \Lambda_4(A_0, A_1, A_2, A_3) \le |A_1|\,|A_2|.
+  \]
+  \item (\code{all_prime_off_diagonal_4ap_separation}) For every integer $p \ge 5$, taking $A_0 = \{p-1\}$, $A_1 = \{0\}$, $A_2 = \{1\}$, $A_3 = \{2\}$ yields $\Lambda_4 = 1$ with excess ratio $p^2 \ge 25$ above uniform expectation while $A_1, A_2$ contain zero monochromatic $4$-APs.
+\end{enumerate}
+\end{theorem}
+
+\section{Higher-\texorpdfstring{$k$}{k} Separating Half-Spaces, Curvature Lock, and Tier-7 Records (B06)}
+
+Blindspot \code{B06} addresses both the structural barrier locking Rankin's exponent at $1/\lceil\log_2 k\rceil$ (\code{M40}) and the extension of pure-kernel certified Rankin lower-bound constants beyond Tier~6 ($k \le 64$) into Tier~7 ($k = 65\dots 128$).
+
+\begin{theorem}[All-Even-$D$ Separating Half-Space and $dM^2$ Curvature Lock]\label{thm:b06-theory}
+Let $\Delta f(n) = f(n+1) - f(n)$ and $\Phi_2(E) f(n) = f(n+1) + f(n)$.
+\begin{enumerate}
+  \item (\code{phi2Delta_annihilates_period2}, \code{phi2Delta_annihilates_poly}, \code{phi2Delta_period3_all_tiers}) For every $m \ge 0$, $\Phi_2(E)\Delta^{2m+1}$ annihilates every period-$2$ alternating sequence $c(-1)^n$ and every polynomial of degree $d \le 2m$, while on every period-$3$ sequence $f(n+3)=f(n)$,
+  \[
+    (\Phi_2(E)\Delta^{2m+1} f)(n) = (-3)^m \bigl(f(n+m+2) - f(n+m)\bigr).
+  \]
+  At Tier-7 ($D = 32$, $m = 16$), the linear functional $F(f) = -\Phi_2\Delta^{33}f(0) + \Phi_2\Delta^{33}f(2)$ takes exact positive values $\{2\cdot 3^{16}, 3^{16}, 3^{16}\}$ with $3^{16} = 43{,}046{,}721$ on the three surviving period-$3$ masks (\code{tier7_d32_separating_halfspace}).
+  \item (\code{rankin_all_tier_closed_form}) For every tier $n \ge 1$, $n^n 2^{n-1} \prod_{j=0}^{n-2} 2^j = n^n 2^{n(n-1)/2}$, certifying the exact classical Rankin baseline $C_n^{\mathrm{Rankin}} = n \cdot 2^{(n-1)/2}$ (at Tier~7, $C_7^{\mathrm{Rankin}} = 56$ and O'Bryant $k=128$ baseline $56 \cdot 2^{-1/7} > 50.720524$).
+  \item (\code{separable_norm_dM2_behrend_curvature_lock}) For every dimension $d \ge 1$, box scale $M \ge 1$, and separable convex norm exponent $p \ge 2$, normalizing the range $d M^p$ by the second-order curvature scale $M^{p-2}$ cancels $M^p$ identically: $(d M^p) / M^{p-2} = d M^2$. Moreover, for all $x, h \in \Z$, $(x+h)^2 + (x-h)^2 - 2x^2 = 2h^2$ and $(x+h)^4 + (x-h)^4 - 2x^4 = 12 x^2 h^2 + 2 h^4 \ge 2 h^4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[First Pure-Kernel Certified Tier-7 ($k = 65\dots 128$) Rankin Records]\label{thm:b06-records}
+By progression-length monotonicity, the pure-kernel admissible Stage~1--5 densities $\rho_1 = 10/11$, $\rho_2 = 6949/11700$, $\rho_4 = 1/4$, $\rho_8 = 1/25$, and $\rho_{16} = 9781/49207500$ (certified for $k \le 64$ in Campaign~v64.0) remain admissible for all $k \in \{65, \dots, 128\}$ and compose with classical Stage~6 ($\rho_{32} = 2^{-32}$) in exact zero-float \code{QRat} arithmetic (\code{tier7_all_64_lengths_k65_to_128_certified}) to yield:
+\begin{itemize}
+  \item For all $63$ progression lengths $k \in \{65, \dots, 127\}$ ($\gamma = 1$): $C_k < 29.599875 < 56.000000$ ($-47.1\%$ vs.\ Rankin).
+  \item For $k = 128$ ($\gamma = 1/2$): $C_{128} < 26.809307 < 50.720525$ ($-47.1\%$ vs.\ O'Bryant).
+\end{itemize}
+\end{theorem}
+
+\section{Supersaturation Feedback and Sparse Transference (B16, B17)}
+
+\subsection{Integer-Interval Supersaturation Without Wraparound (B16)}
+In \code{ElevenBlindspots/B16_SupersaturationFeedback.lean}, we prove three unconditional theorems:
+\begin{enumerate}
+  \item (\code{hypergeometric_supersaturation}) If $A$ has no duplicates and every $(R+1)$-subset of $A$ contains an edge from a $k$-uniform hyperedge family $E$ ($k \le R + 1$), then $\binom{|A|}{R+1} \le |E|\,\binom{|A|-k}{R+1-k}$.
+  \item (\code{integer_varnavides_exact_interior_incidence}) On the integer interval $[0, N)$ (zero cyclic wraparound), every interior point $x$ satisfying $(M-1)d \le x$ and $x + (M-1)d < N$ belongs to \emph{exact} count $M$ of $M$-term sub-progressions $P_{a,d} \subseteq [0, N)$ of step $d \ge 1$.
+  \item (\code{supersaturation_feedback_halting}, \code{supersaturation_feedback_nonvacuous}) Any scale-density feedback oracle guarded strictly at $\alpha < U$ with increment $\delta > 0$ halts in at most $(U - \alpha_0)/\delta + 1$ rounds, accompanied by an explicit satisfying witness blocking vacuous-oracle loopholes.
+\end{enumerate}
+
+\subsection{Sparse Transference Free of \texorpdfstring{$\|\nu\|_\infty$}{L-infinity} (B17)}
+In \code{ElevenBlindspots/B17_SparseTransference.lean}, we eliminate all dependence on $\|\nu\|_\infty$ from dense-model energy increment and relative $3$-AP counting:
+\begin{enumerate}
+  \item (\code{dense_model_l2_projection_drop}) For any equal-length integer vectors $r, \psi$, setting $A = \|\psi\|_2^2$ and $B = \langle r, \psi\rangle$, the integer orthogonal residual satisfies $\|A r - B \psi\|_2^2 = A(A\|r\|_2^2 - B^2) \ge 0$.
+  \item (\code{relative_3ap_counting_zero_linfty}, \code{lam3_transference_telescope}) Whenever $|f_1| \le \nu$ and $|f_2| \le \nu$ on $\Z/N\Z$, we have $\Lambda_3(f_0, f_1, f_2)^2 \le \|f_0\|_2^2 \cdot E_{\mathrm{conv}}(\nu)$, where $E_{\mathrm{conv}}(\nu) = \sum_x \bigl(\sum_d \nu(x+d)\nu(x+2d)\bigr)^2$, with exact $3$-term telescoping $\Lambda_3(f,f,f) - \Lambda_3(g,g,g) = \Lambda_3(f-g,f,f) + \Lambda_3(g,f-g,f) + \Lambda_3(g,g,f-g)$.
+  \item (\code{unbounded_spike_bounded_l2_family}) For every $m \ge 2$, the spike majorant $\nu_m(0) = m$, $\nu_m(x) = 1$ ($x \ne 0$) on $\Z/m^2\Z$ has unbounded $L^\infty$ norm $m \to \infty$, yet satisfies $\sum \nu_m^2 = 2m^2 - 1 < 2m^2$.
+\end{enumerate}
+
+\section{Skewed Complexity-2 Patterns, Tensor Rank, and Host--Kra Oracles (B18, B19, B20)}
+
+\subsection{Skewed Pattern $(0, 1, 2, 4)$ (B18)}
+In \code{ElevenBlindspots/B18_SkewedPatterns.lean}, we establish that the asymmetric complexity-2 pattern $(x, x+d, x+2d, x+4d)$ is algebraically controlled by $U^3$ while separating strictly from symmetric $4$-AP extremals:
+\begin{itemize}
+  \item (\code{skewed_0124_exact_complexity_2}) Every quadratic $Q(t)$ satisfies $3Q(x) - 8Q(x+d) + 6Q(x+2d) - Q(x+4d) = 0$, whereas every cubic $C(t) = a t^3 + \dots$ leaves exact residual $-24 a d^3$.
+  \item (\code{skewed_0124_u3_cube_bijection}) For every $N \ge 1$ with $\gcd(6, N) = 1$, the skewed $3$-dimensional cube dilation $(h_1, h_2, h_3) \mapsto (4h_1, 3h_2, 2h_3) \bmod N$ is an explicit two-sided bijection on $(\Z/N\Z)^3$.
+  \item (\code{skewed_0124_inclusion_sandwich}, \code{skewed_0124_asymmetry_and_exact_separations}) We prove $r_3(N) \le r_{(0,1,2,4)}(N) \le r_5(N)$, reflection asymmetry on $[0, 7)$ ($\{0,1,3,4,5,6\}$ is $(0,1,2,4)$-free while its reflection $\{0,1,2,3,5,6\}$ contains $(1,2,3,5)$), and exact strict separations $r_{(0,1,2,4)}(N) > r_4(N)$ at $N = 4$ ($4 > 3$), $N = 7$ ($6 > 5$), $N = 12$ ($9 > 8$), and $N = 14$ ($10 > 9$).
+\end{itemize}
+
+\subsection{Tensor Rank Degree and Single-Atom Cubic Regularity (B19)}
+In \code{ElevenBlindspots/B19_TensorRankDegree.lean}, we prove:
+\begin{itemize}
+  \item (\code{markov_low_rank_slice_bound}, \code{analytic_rank_forces_dense_low_rank_slices}) If $p^{3n-a} \le \sum_{x \in \F_p^n} p^{2n-\rank(B_x)}$, then the number $L$ of slices with $\rank(B_x) \le a$ satisfies $(p-1) p^{3n-a-1} \le L(p^{2n} - p^{2n-a-1})$.
+  \item (\code{trilinear_codim_splitting_identity}) Splitting $V = W \oplus U$ with $\dim U = c$ yields $\prank(T) \le \prank(T|_{W^3}) + 3c$.
+  \item (\code{m04_cascade_vs_single_atom_regularity}) Naive full-factor M04 quadratic codimension blows up as $(C+1)^{d_3} d_0$, whereas single-atom conditioned cubic regularity grows linearly as $d_0 + d_3 R_3$.
+  \item (\code{bias_to_slice_rank_exact_f5_and_f7_certified}) The zero-complex-number identity $p N_0(T) - p^{3n} = (p-1)\sum_x p^{2n-\rank(B_x)}$ is verified inside the kernel on $\F_5^2$ ($T_{\mathrm{diag}}$: $N_0 = 4745$, bias $8100$) and $\F_7^2$ ($T_{\mathrm{diag}}$: $N_0 = 23905$, bias $49686$; $T_{\mathrm{nondiag}}$: $N_0 = 22393$, bias $39102$).
+\end{itemize}
+
+\subsection{Host--Kra \texorpdfstring{$\UT_4(\Z)$}{UT4(Z)} and Four-Level Gowers Hierarchy (B20)}
+In \code{ElevenBlindspots/B20_HostKraOracle.lean}, we prove:
+\begin{itemize}
+  \item (\code{UT4.ut4_exact_3step_nilpotent}) The $6$-parameter $4\times 4$ upper-unitriangular integer group $\UT_4(\Z)$ is strictly non-2-step ($[[E_{12}, E_{23}], E_{34}] \ne 1$) and unconditionally $3$-step nilpotent ($\forall a,b,c,d \in \UT_4(\Z),\ [[[a,b],c],d] = 1$).
+  \item (\code{host_kra_all_depth_tower_separation}) For every $s \ge 0$, $\Delta^{s+1}(t^s) = 0$ while $\Delta^s(t^s) = s! > 0$, unconditionally separating the full tower $Z_1 \subsetneq Z_2 \subsetneq \dots \subsetneq Z_{p-1}$ for every prime $p$.
+  \item (\code{fwhtU2Pow4_eq_direct}, \code{f2_4_cube5_eq_one}, \code{strict_four_level_gowers_u2_u3_u4_u5_F2_4}) Proving both unconditional 4-stage butterfly FWHT equivalence and unconditional $U^5 = 1$ for every $\{\pm 1\}$-valued function on $\F_2^4$ (via pigeonhole linear dependence of any five vectors in $\F_2^4$), we certify the exact $4$-level strict Gowers chain for $f(x) = (-1)^{x_0 x_1 x_2 x_3 + x_0 x_1 + x_2 x_3}$ on $\F_2^4$:
+  \[
+    \|f\|_{U^2}^4 = \frac{31}{256}, \qquad \|f\|_{U^3}^8 = \frac{197}{512}, \qquad \|f\|_{U^4}^{16} = \frac{197}{512}, \qquad \|f\|_{U^5}^{32} = 1,
+  \]
+  satisfying $\|f\|_{U^2}^{32} < \|f\|_{U^3}^{32} < \|f\|_{U^4}^{32} < \|f\|_{U^5}^{32} = 1$.
+\end{itemize}
+
+\section{Entropic Sifting, Homometric Separation, and Convex Duals (B21, B23)}
+
+\subsection{Death of Linear Spectral Positivity at \texorpdfstring{$k=4$}{k=4} and Entropic Sifting (B21)}
+\begin{theorem}[Prime-Field Homometric Separation on $\F_{13}$]\label{thm:b21}
+On the prime field $\F_{13} = \Z/13\Z$, consider the two $6$-element subsets $A = \{0,1,2,3,6,10\}$ and $B = \{0,1,2,4,5,8\}$. Certified inside the pure Lean kernel (\code{f13_homometric_linear_spectrum_4ap_separation}):
+\begin{enumerate}
+  \item $|A| = |B| = 6$ and $|A \cap (A + d)| = |B \cap (B + d)|$ for every $d \in \F_{13}$, so $A$ and $B$ have identical linear Fourier power spectra $|\widehat{1_A}(\xi)|^2 = |\widehat{1_B}(\xi)|^2$ at every frequency $\xi$, identical additive energy, and identical Gowers $U^2$ norm.
+  \item $A$ and $B$ have identical nontrivial $3$-AP counts $\Lambda_3^*(A) = \Lambda_3^*(B) = 12$.
+  \item Yet $\Lambda_4^*(A) = 6 > 0$ while $\Lambda_4^*(B) = 0$ ($B$ is completely $4$-AP-free), and the $4$-AP dual $D_4(B)$ vanishes identically on $B$, forcing strictly larger Pearson $\chi^2$ divergence for $D_4(B)$ than for $D_4(A)$.
+\end{enumerate}
+\end{theorem}
+
+We pair Theorem~\ref{thm:b21} with universal entropic theorems in the module \code{B21_EntropicU3U4Sifting.lean}: exact integer Pinsker/TV $\chi^2$-control $(\sum_x |N D(x) - S|)^2 \le N^2(N\sum_x D(x)^2 - S^2)$ (\code{exact_pinsker_tv_chi2_control}), the multiplicative $k$-AP-free entropic boost $(\sum_{x\in G} D(x))^{2^m} \le |G \setminus A|^{2^m - 1}\sum_{x\in G} D(x)^{2^m}$ (\code{multiplicative_kap_free_entropic_boost}), the exact Pythagorean coarse-graining conservation law $\chi^2_{\mathrm{full}} = \chi^2_{\mathrm{between}} + \chi^2_{\mathrm{within}}$ (\code{pythagorean_coarse_graining_chi2}), and the Stage-1 Kelley--Meka log-loss accounting law $L^a L^b = L^{a+b} \le \log N$ ($\theta_3 = 1/(a+b)$, \code{log_loss_accounting_exponent_law}).
+
+\subsection{Convex-Relaxation Dual Bridge onto \texorpdfstring{$\F_5^2$}{F5^2} and \texorpdfstring{$\F_7^2$}{F7^2} (B23)}
+\begin{theorem}[Quadratic-SOS Line-Incidence Dual and Three-Tier Separation]\label{thm:b23}
+\mbox{}
+\begin{enumerate}
+  \item (\code{quadratic_sos_line_incidence_dual}) On any linear space where each point of $A$ lies on $R$ lines, each pair of distinct points lies on $1$ line, and every line hits $A$ in $t_L \le M$ points, the quadratic-SOS certificate $\sum_L t_L(M - t_L) \ge 0$ implies $|A| \le 1 + (M - 1) R$.
+  \item (\code{ag2p_three_tier_convex_relaxation_hierarchy}) For every prime $p \ge 5$ and $(p-2)$-AP-free sets in $\AG(2, p)$ ($M = p - 3$), the three convex-relaxation tiers separate strictly:
+  \[
+    \mathrm{SOS}_2^{\mathrm{line}} = p^2 - 3p - 3 \;<\; \mathrm{LP}_1^{\mathrm{line}} = p^2 - 3p \;<\; \mathrm{LP}_1^{\mathrm{hyp}} = \frac{p-3}{p-2} p^2.
+  \]
+  \item (\code{ag2_f3_f5_f7_sos_dual_bridge_certified}) Pure-kernel linear-space checks, exact line thresholds $r_3(\F_3)\le 2$, $r_4(\F_5)\le 3$, $r_5(\F_7)\le 4$, and concrete pairwise-distinct witnesses establish the explicit brackets recorded in Table~\ref{tab:b23}.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Three-tier convex-relaxation dual hierarchy and certified witnesses on $\AG(2,p)$ (B23).}
+\label{tab:b23}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Ambient Space & Pattern & Line Cap $M$ & Certified Witness & $\mathrm{SOS}_2^{\mathrm{line}}$ & $\mathrm{LP}_1^{\mathrm{line}}$ & $\mathrm{LP}_1^{\mathrm{hyp}}$ \\
+\midrule
+$\AG(2, 3) = \F_3^2$ & 3-AP & $2$ & $4$ (cap) & $5$ & $6$ & $6.00$ \\
+$\AG(2, 5) = \F_5^2$ & 4-AP & $3$ & $\mathbf{11}$ & $13$ & $15$ & $18.75$ \\
+$\AG(2, 7) = \F_7^2$ & 5-AP & $4$ & $\mathbf{22}$ & $25$ & $28$ & $39.20$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lean~4.36.0 Verification Architecture and Independent Audits}
+
+Every module in the Eleven-Blindspot Strike adheres to a strict six-layer verification bar:
+\begin{enumerate}
+  \item \emph{Zero external Lean dependencies:} \code{lakefile.toml} specifies Lean~4.36.0 (\code{autoImplicit = false}, \code{warningAsError = true}) with zero Mathlib or third-party Lean packages.
+  \item \emph{Palomar separation:} \code{Challenge.lean} states all eleven target specifications cleanly; \code{Solution.lean} discharges all eleven targets alongside seven explicit adversarial negative controls (\code{adversarial_negative_controls}).
+  \item \emph{Exhaustive axiom audit:} \code{VerifyAxioms.lean} executes \texttt{\#print axioms} across all $64$ crown theorems; every output lies strictly within $[\text{\code{propext}}, \text{\code{Classical.choice}}, \text{\code{Quot.sound}}]$ with zero \code{sorryAx}, zero \code{Lean.ofReduceBool}, zero \code{Lean.trustCompiler}, and zero custom axioms.
+  \item \emph{Independent kernel re-check:} \code{lake env leanchecker --fresh} passes with exit code~$0$ on both \code{ElevenBlindspots} and \code{Solution}.
+  \item \emph{Zero-float Python oracle and tamper check:} \code{scripts/verify_eleven_blindspots.py} self-audits its own AST to reject float literals, true-division operators (\code{/}), and floating-point library imports, independently recomputes every finite witness and exact-rational bound using \code{fractions.Fraction}, and verifies that a synthetic \code{sorry} file is rejected under \code{-DwarningAsError=true}.
+  \item \emph{Cryptographic archival:} SHA-256 manifests (\code{CHECKSUMS.sha256}), public GitHub Actions CI, tagged release artifacts, and Software Heritage preservation provide an immutable audit trail.
+\end{enumerate}
+
+\FloatBarrier
+
+\begin{thebibliography}{10}
+
+\bibitem{Behrend1946}
+F.~A. Behrend, \emph{On sets of integers which contain no three terms in arithmetical progression}, Proc. Natl. Acad. Sci. USA \textbf{32} (1946), 331--332.
+
+\bibitem{BloomSisask2023}
+T.~F. Bloom and O.~Sisask, \emph{An improvement to the Kelley--Meka bounds on three-term arithmetic progressions}, arXiv:2309.02353 (2023).
+
+\bibitem{Bourgain1999}
+J.~Bourgain, \emph{On triples in arithmetic progression}, Geom. Funct. Anal. \textbf{9} (1999), 968--984.
+
+\bibitem{Elkin2011}
+M.~Elkin, \emph{An improved construction of progression-free sets}, Israel J. Math. \textbf{184} (2011), 93--128.
+
+\bibitem{GreenTao2017}
+B.~Green and T.~Tao, \emph{New bounds for Szemer\'edi's theorem, III: A polylogarithmic bound for $r_4(N)$}, Mathematika \textbf{63} (2017), 944--1040.
+
+\bibitem{KelleyMeka2023}
+Z.~Kelley and R.~Meka, \emph{Strong bounds for 3-progressions}, Proc. 64th IEEE FOCS (2023), 933--973; arXiv:2302.05537.
+
+\bibitem{LengSahSawhney2024}
+J.~Leng, A.~Sah, and M.~Sawhney, \emph{Improved bounds for Szemer\'edi's theorem}, arXiv:2402.17995 (2024).
+
+\bibitem{Lewis2026}
+Z.~J. Lewis, \emph{Improved lower bounds for $k$-AP-free sets via multi-stage modular composition}, arXiv preprint (2026).
+
+\bibitem{OBryant2011}
+K.~O'Bryant, \emph{Sets of integers that do not contain long arithmetic progressions}, Electron. J. Combin. \textbf{18} (2011), \#P59.
+
+\bibitem{Rankin1961}
+R.~A. Rankin, \emph{Sets of integers containing not more than a given number of terms in arithmetical progression}, Proc. Roy. Soc. Edinburgh Sect. A \textbf{65} (1961), 332--344.
+
+\end{thebibliography}
+
+\end{document}

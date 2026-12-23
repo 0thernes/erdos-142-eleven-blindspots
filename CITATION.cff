@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this formalization or white paper, please cite it as below."
+title: "Erdos #142 Eleven-Blindspot Sovereign Strike: Eleven-Blindspot Sovereign Formalization Strike (B01, B03, B04, B06, B16, B17, B18, B19, B20, B21, B23)"
+type: software
+version: "1.0.0"
+date-released: "2026-12-22"
+license: Apache-2.0
+repository-code: "https://github.com/0thernes/erdos-142-eleven-blindspots"
+url: "https://github.com/0thernes/erdos-142-eleven-blindspots"
+authors:
+  - family-names: Donahue
+    given-names: Alexander Stephen
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+    email: "0_0@0thernes.art"
+keywords:
+  - erdos-142
+  - szemerdi-theorem
+  - arithmetic-progressions
+  - rankin-lower-bounds
+  - lean4
+  - formal-verification
+  - gowers-norms
+  - nil-bohr-sets
+  - slice-rank
+  - sum-of-squares
